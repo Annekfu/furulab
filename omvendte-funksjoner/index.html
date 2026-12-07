@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Omvendte funksjoner</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Familjen+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* VOICE hverdag, læring: tydelig og leken
+   IDEA ruteark som kan brettes, og en maskin som kan kjøres baklengs
+   PICTURE maskinen i toppen, deretter én levende graf per post
+   COLOUR gul flate, blått blekk for f, rødt for den omvendte
+   TYPE Familjen Grotesk + Atkinson Hyperlegible
+   LAYOUT maskin i full bredde, så poster med tekst og graf side om side; stables på mobil */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15151d);--ink:light-dark(#17172b,#f0f0f5);--soft:light-dark(#5a5a6e,#b4b4c4);--line:light-dark(#d9d9e3,#3a3a4a);--grid:light-dark(#e6e8f2,#292a38);--f:light-dark(#1f3fd1,#8fa6ff);--g:light-dark(#d4232f,#ff8087);--gul:#ffd02e;--panel:light-dark(#fff6d6,#29261a);--ok:light-dark(#0b6b3a,#7fdca6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Familjen Grotesk","Trebuchet MS",sans-serif;line-height:1.08;letter-spacing:-.015em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(27px,4vw,36px)}h3{font-size:19px;letter-spacing:0}
+p{margin:0 0 12px;max-width:66ch}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--f);outline-offset:2px}
+.w{max-width:1120px;margin:auto;padding-inline:max(16px,3vw)}
+.katex{font-size:1.1em}.katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden;padding-block:3px}
+.b{min-height:44px;padding:8px 18px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);font-weight:700}
+.b:hover{background:var(--ink);color:var(--bg)}.b:disabled{opacity:.45;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.topp{background:var(--gul);color:#17172b;padding-block:clamp(24px,4vw,44px)}
+.topp p{font-size:18px;margin-top:12px}
+.mask{display:block;width:100%;max-height:340px;margin:10px 0 6px}
+.mask text{font-family:"Familjen Grotesk",sans-serif;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.kn{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.topp .b{background:#fff;color:#17172b;border-color:#17172b}.topp .b:hover,.topp .b[aria-pressed=true]{background:#17172b;color:#fff}
+.topp :focus-visible{outline-color:#1f3fd1}
+.boks{cursor:pointer}
+</style>
+<header class="topp"><div class="w">
+<h1>Omvendte funksjoner</h1>
+<p>Maskinen gjør noe med tallet du putter inn. Kan du kjøre den baklengs og få tilbake tallet du startet med?</p>
+<svg class="mask" id="maskin" viewBox="0 0 760 250" role="img" aria-label="Maskin som ganger med 2 og legger til 6"></svg>
+<div class="kn">
+<button class="b" id="m-f" aria-pressed="true">Forlengs</button>
+<button class="b" id="m-b" aria-pressed="false">Baklengs</button>
+<button class="b" id="m-ned" aria-label="Ett mindre tall">−1</button>
+<button class="b" id="m-opp" aria-label="Ett større tall">+1</button>
+<span id="m-txt" aria-live="polite"></span>
+</div>
+</div></header>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink)}
+nav .w{display:flex;gap:6px;overflow-x:auto;padding-block:8px}
+nav a{flex:1 0 auto;min-height:44px;display:grid;align-content:center;padding:2px 12px;border-radius:6px;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;text-align:center;background:linear-gradient(var(--gul),var(--gul)) left bottom/var(--p,0%) 5px no-repeat,var(--grid)}
+nav a:hover{text-decoration:underline}
+.slik{padding-block:26px 4px}
+</style>
+<nav aria-label="Poster"><div class="w" id="nav">
+<a href="#post1">Post 1</a><a href="#post2">Post 2</a><a href="#post3">Post 3</a><a href="#post4">Post 4</a><a href="#post5">Post 5</a><a href="#post6">Post 6</a><a href="#sjekk">Sjekk</a>
+</div></nav>
+<div class="w slik"><p><b>Slik jobber dere:</b> Gå sammen to og to, og ta postene i rekkefølge. Bli enige før dere svarer. Regn i boka, og bruk grafene til å undersøke. Når en post er ferdig, åpner «Skriv i boka» seg.</p></div>
+
+<style>
+section{padding-block:clamp(30px,5vw,56px);border-bottom:2px solid var(--line)}
+section h2{margin-bottom:14px}
+.to{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.to>.fest{position:sticky;top:80px}
+@media(max-width:760px){.to{grid-template-columns:minmax(0,1fr)}.to>.fest{position:static}}
+.q{margin:20px 0;padding-top:16px;border-top:1px solid var(--line)}
+.q>p:first-child{font-weight:700}
+.valg{display:flex;flex-wrap:wrap;gap:8px}
+.valg button,.linjer button{min-height:46px;padding:7px 14px;border:2px solid var(--line);border-radius:8px;background:var(--bg);text-align:left}
+.valg button:hover,.linjer button:hover{border-color:var(--ink)}
+.valg .feil{border-style:dashed;border-color:var(--g);color:var(--soft)}
+.valg .rett{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.svar{margin:10px 0 0;min-height:1.5em}
+.svar.ja::before{content:"Riktig. ";font-weight:700;color:var(--ok)}
+.svar.nei::before{content:"Ikke helt. ";font-weight:700;color:var(--g)}
+.felt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.felt input{width:8em;min-height:46px;padding:6px 12px;border:2px solid var(--soft);border-radius:8px;background:var(--bg)}
+.felt input.lang{flex:1 1 190px;width:auto}
+details{margin-top:16px}
+summary{cursor:pointer;min-height:44px;display:list-item;padding:9px 0;font-weight:700}
+.bok{background:var(--panel);border:2px solid var(--gul);border-radius:8px;padding:6px 18px}
+.bok p:last-child,.bok ul:last-child{margin-bottom:14px}.bok ul{padding-left:1.2em;margin:0 0 12px}
+.linjer{display:grid;gap:8px}
+.lagt{list-style:none;margin:0 0 12px;padding:4px 0 4px 16px;border-left:4px solid var(--f)}.lagt li{padding:5px 0;overflow-x:auto;overflow-y:hidden}
+</style>
+
+<main>
+<section id="post1"><div class="w">
+<h2>Post 1: Kjør maskinen baklengs</h2>
+<div class="to"><div>
+<p>En annen maskin legger først til 4 og deler så på 3. Som funksjon skriver vi den slik:</p>
+\[f(x)=\frac{x+4}{3}\]
+<p>Funksjonen som kjører maskinen baklengs, kalles den <b>omvendte funksjonen</b> til \(f\). Vi skriver den \(f^{-1}\).</p>
+<details><summary>Hint: rekkefølgen</summary><p>Du tar på sokker først og sko etterpå. Hva tar du av først?</p></details>
+</div><div>
+<div class="q num" data-id="1a" data-a="5" data-ja="\(f(5)=3\), og derfor er \(f^{-1}(3)=5\)." data-nei="Hvilket tall må inn i \(f\) for at det skal komme ut 3?"><p>a) Ut av maskinen kom tallet 3. Hvilket tall ble puttet inn?</p></div>
+<div class="q mc" data-id="1b" data-a="1"><p>b) Hva er uttrykket til den omvendte funksjonen?</p><div class="valg">
+<button data-f="Du har motsatte regnearter, men feil rekkefølge. Det siste maskinen gjorde, må oppheves først.">\(f^{-1}(x)=3(x-4)\)</button>
+<button data-f="Vi ganger med 3 først og trekker fra 4 etterpå: motsatte regnearter i motsatt rekkefølge.">\(f^{-1}(x)=3x-4\)</button>
+<button data-f="Dette er \(\frac{1}{f(x)}\). Sett inn 3 og se om du får tilbake 5.">\(f^{-1}(x)=\dfrac{3}{x+4}\)</button></div></div>
+<div class="q num" data-id="1c" data-a="17" data-ja="\(f^{-1}\) opphever det \(f\) gjorde, uansett hvilket tall vi starter med." data-nei="Du kan svare uten å regne. Hva skjer når maskinen kjøres forlengs og så baklengs?"><p>c) Hva er \(f^{-1}(f(17))\)?</p></div>
+</div></div>
+<details class="bok"><summary>Skriv i boka</summary><p>Den omvendte funksjonen \(f^{-1}\) opphever \(f\):</p>\[f(a)=b \iff f^{-1}(b)=a\]\[f^{-1}(f(x))=x \quad\text{for alle } x\in D_f\]<p>Obs: \(f^{-1}(x)\) betyr ikke \(\frac{1}{f(x)}\).</p></details>
+</div></section>
+
+<style>
+.graf{display:block;width:100%;max-width:520px;aspect-ratio:1;margin-inline:auto;border:2px solid var(--ink);border-radius:8px;background:var(--bg);touch-action:manipulation}
+.graf text{font:14px "Atkinson Hyperlegible",sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.graf .navn{font-size:17px;font-weight:700}
+.under{max-width:520px;margin:10px auto 0}
+.under label{display:block;font-weight:700}
+input[type=range]{width:100%;height:44px;accent-color:var(--f);margin:0}
+input[type=range]:disabled{opacity:.4}
+.tab{border-collapse:collapse;margin:4px 0 14px}.tab td,.tab th{border:1px solid var(--line);padding:6px 14px;text-align:right}.tab th{text-align:left}
+.bla{color:var(--f);font-weight:700}.rod{color:var(--g);font-weight:700}
+</style>
+<section id="post2"><div class="w">
+<h2>Post 2: Hva skjer med grafen?</h2>
+<div class="to"><div>
+<p>Den <span class="bla">blå</span> grafen viser \(f(x)=2^x-3\). Fire av punktene på grafen er:</p>
+<table class="tab"><tbody><tr><th>\(x\)</th><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th>\(f(x)\)</th><td>−2</td><td>−1</td><td>1</td><td>5</td></tr></tbody></table>
+<div class="q" data-id="2a" id="q2a"><p>a) Finn fire punkter på grafen til \(f^{-1}\). Trykk på dem i koordinatsystemet.</p><p class="svar" aria-live="polite"></p></div>
+<div class="q" data-id="2b" id="q2b"><p>b) Brett arket med glideren under grafen. Hva skjer med den blå grafen når du drar helt til høyre?</p><p class="svar" aria-live="polite"></p></div>
+<div class="q mc" data-id="2c" data-a="2"><p>c) Hvilken linje er brettekanten?</p><div class="valg">
+<button data-f="Da ville \((3,5)\) havnet i \((3,-5)\).">\(x\)-aksen</button><button data-f="Da ville \((3,5)\) havnet i \((-3,5)\).">\(y\)-aksen</button><button data-f="Punktet \((a,b)\) speiles til \((b,a)\).">\(y=x\)</button><button data-f="Da ville \((3,5)\) havnet i \((-5,-3)\).">\(y=-x\)</button></div></div>
+<div class="q mc" data-id="2d" data-a="0"><p>d) Grafen til \(f\) har den horisontale asymptoten \(y=-3\). Hvilken asymptote har grafen til \(f^{-1}\)?</p><div class="valg">
+<button data-f="Når \(x\) og \(y\) bytter plass, blir en horisontal asymptote vertikal.">\(x=-3\)</button><button data-f="Speil linja \(y=-3\) om brettekanten.">\(y=-3\)</button><button data-f="Avstanden og fortegnet endrer seg ikke når koordinatene bytter plass.">\(x=3\)</button></div></div>
+</div><div class="fest">
+<svg class="graf" id="g2" tabindex="0" role="application" aria-label="Koordinatsystem. Flytt markøren med piltastene og sett punkt med Enter."></svg>
+<div class="under"><label for="brett">Brett arket</label><input type="range" id="brett" min="0" max="100" value="0" disabled><span id="brett-t">Merk av de fire punktene først.</span></div>
+</div></div>
+<details class="bok"><summary>Skriv i boka</summary><ul><li>Hvis \((a,b)\) ligger på grafen til \(f\), ligger \((b,a)\) på grafen til \(f^{-1}\).</li><li>Grafene til \(f\) og \(f^{-1}\) er speilbilder av hverandre om linja \(y=x\).</li><li>\(D_{f^{-1}}=V_f\) og \(V_{f^{-1}}=D_f\)</li></ul></details>
+</div></section>
+
+<section id="post3"><div class="w">
+<h2>Post 3: Kan alle funksjoner kjøres baklengs?</h2>
+<div class="to"><div>
+<p>Tenk deg maskinen \(g(x)=x^2\). Ut kom tallet 9. Hvilket tall ble puttet inn? Det kan vi ikke vite, for både 3 og −3 gir 9.</p>
+<p>Velg en funksjon, og flytt den horisontale linja opp og ned. Hvor mange \(x\)-verdier gir samme \(y\)-verdi?</p>
+<div class="valg" id="v3" style="margin-bottom:8px"></div>
+<div class="q" data-id="3a" id="q3a"><p>a) Hvilke to av funksjonene har en omvendt funksjon?</p><div class="valg" id="v3a"></div><p class="svar" aria-live="polite"></p></div>
+</div><div class="fest"><svg class="graf" id="g3" role="img" aria-label="Graf med horisontal linje"></svg>
+<div class="under"><label for="k3">Flytt linja</label><input type="range" id="k3" min="-4" max="4" step="0.5" value="1"><span id="t3" aria-live="polite"></span></div></div></div>
+<div class="to" style="margin-top:44px"><div class="fest"><svg class="graf" id="g3b" role="img" aria-label="Graf til en andregradsfunksjon med avgrenset definisjonsmengde"></svg>
+<div class="under"><label for="a3">Flytt starten av definisjonsmengden</label><input type="range" id="a3" min="-0.5" max="4" step="0.5" value="0"><span id="t3b" aria-live="polite"></span></div></div>
+<div><h3>Vi redder andregradsfunksjonen</h3>
+<p style="margin-top:8px">\(f(x)=(x-2)^2+1\) har ingen omvendt funksjon når \(D_f=\mathbb{R}\). Men vi kan kutte definisjonsmengden. La \(D_f=[a,\rightarrow\rangle\), og dra i glideren. Følg med på det <span class="rod">røde</span> speilbildet.</p>
+<div class="q num" data-id="3b" data-a="2" data-ja="Da starter grafen i bunnpunktet, og \(f\) er strengt voksende i hele \(D_f\)." data-nei="Speilbildet må ha høyst én \(y\)-verdi for hver \(x\)-verdi. Se på bunnpunktet til \(f\)."><p>b) Hva er den minste verdien av \(a\) som gjør at \(f\) har en omvendt funksjon?</p></div>
+<div class="q mc" data-id="3c" data-a="1"><p>c) En funksjon er deriverbar i hele \(\mathbb{R}\). Hva er nok til å vite at den har en omvendt funksjon?</p><div class="valg">
+<button data-f="\(x^2\) har ett nullpunkt, men ingen omvendt funksjon.">Den har nøyaktig ett nullpunkt</button><button data-f="Da er funksjonen strengt voksende, og to ulike \(x\)-verdier kan aldri gi samme \(y\)-verdi.">\(f'(x)\gt 0\) for alle \(x\)</button><button data-f="\(x^2\) har \(f''(x)=2\), men ingen omvendt funksjon.">\(f''(x)\gt 0\) for alle \(x\)</button></div></div>
+</div></div>
+<details class="bok"><summary>Skriv i boka</summary><ul><li>\(f\) har en omvendt funksjon når hver \(y\in V_f\) hører til nøyaktig én \(x\in D_f\). Da sier vi at \(f\) er <b>en-entydig</b>.</li><li>På grafen: Ingen horisontal linje treffer grafen mer enn én gang.</li><li>Hvis \(f\) er strengt voksende i hele \(D_f\), eller strengt avtakende i hele \(D_f\), har \(f\) en omvendt funksjon.</li></ul></details>
+</div></section>
+
+<style>
+.verk .valg{margin-bottom:14px}.verk .valg [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.verk .gjort::after{content:" ✓"}
+.eks{background:color-mix(in srgb,var(--f) 8%,var(--bg));border-radius:8px;padding:18px 20px;margin-bottom:8px}
+.eks ol{margin:10px 0 0;padding-left:1.3em}.eks li{margin-bottom:8px}
+</style>
+<section id="post4"><div class="w">
+<h2>Post 4: Finn uttrykket</h2>
+<div class="to"><div class="eks"><h3>Eksempel: \(f(x)=(x-2)^2+1\), \(D_f=[2,\rightarrow\rangle\)</h3>
+<ol><li>Skriv \(y=f(x)\):\[y=(x-2)^2+1\]</li><li>Løs likningen for \(x\):\[(x-2)^2=y-1\]\[x-2=\pm\sqrt{y-1}\]Siden \(x\ge 2\), er \(x-2\ge 0\). Vi velger pluss:\[x=2+\sqrt{y-1}\]</li><li>Bytt navn på variabelen fra \(y\) til \(x\):\[f^{-1}(x)=2+\sqrt{x-1}\]</li><li>Finn mengdene. \(V_f=[1,\rightarrow\rangle\), og derfor er\[D_{f^{-1}}=[1,\rightarrow\rangle,\quad V_{f^{-1}}=[2,\rightarrow\rangle\]</li></ol></div>
+<div><div class="q ord" data-id="4a" style="margin-top:0;border:0;padding:0"><p>a) Finn den omvendte funksjonen til \(f(x)=\dfrac{2x+1}{x-3}\). Trykk på linjene i riktig rekkefølge.</p>
+<ol class="lagt"><li>\(y=\dfrac{2x+1}{x-3}\)</li></ol>
+<div class="linjer"><button data-n="3">\(x(y-2)=3y+1\)</button><button data-n="0">\(y(x-3)=2x+1\)</button><button data-n="5">\(f^{-1}(x)=\dfrac{3x+1}{x-2}\)</button><button data-n="2">\(xy-2x=3y+1\)</button><button data-n="4">\(x=\dfrac{3y+1}{y-2}\)</button><button data-n="1">\(xy-3y=2x+1\)</button></div>
+<p class="svar" aria-live="polite"></p></div></div></div>
+<h3 style="margin-top:34px">b) Nå er det din tur</h3>
+<p style="margin-top:6px">Regn i boka, og skriv inn svaret. Grafen din tegnes i rødt mens du skriver. Den skal legge seg oppå det brede, lyse speilbildet av \(f\).</p>
+<div class="verk" id="verk4"></div>
+<details class="bok"><summary>Skriv i boka</summary><p>Slik finner vi \(f^{-1}(x)\):</p><ol><li>Skriv \(y=f(x)\).</li><li>Løs likningen for \(x\). Bruk \(D_f\) hvis du må velge mellom flere løsninger.</li><li>Bytt navn på variabelen fra \(y\) til \(x\).</li><li>Skriv opp \(D_{f^{-1}}=V_f\).</li></ol></details>
+</div></section>
+
+<section id="post5"><div class="w">
+<h2>Post 5: Du har møtt omvendte funksjoner før</h2>
+<p>Logaritmen svarer på spørsmålet «hvilken eksponent ble puttet inn?». Derfor er \(\ln x\) den omvendte funksjonen til \(e^x\), og \(\lg x\) den omvendte funksjonen til \(10^x\).</p>
+<div class="q mc" data-id="5a" data-a="2"><p>a) \(f(x)=e^x\) har \(D_f=\mathbb{R}\) og \(V_f=\langle 0,\rightarrow\rangle\). Hvorfor kan vi ikke regne ut \(\ln(-2)?\)</p><div class="valg">
+<button data-f="\(\ln x\) kan godt bli negativ, for eksempel er \(\ln\frac{1}{e}=-1\).">\(\ln x\) kan ikke bli negativ</button><button data-f="\(e^{-2}\) finnes, men det er ikke det vi spør om. Hvilken \(x\) gir \(e^x=-2\)?">\(e^{-2}\) finnes ikke</button><button data-f="\(D_{f^{-1}}=V_f\), og −2 er ikke med i \(V_f\).">\(e^x\) blir aldri −2</button></div></div>
+<h3 style="margin:26px 0 12px">b) Finn de omvendte funksjonene</h3>
+<div class="verk" id="verk5"></div>
+<details class="bok"><summary>Skriv i boka</summary>\[f(x)=e^x \iff f^{-1}(x)=\ln x\]\[\ln(e^x)=x \quad\text{for alle } x\in\mathbb{R}\]\[e^{\ln x}=x \quad\text{for } x\gt 0\]</details>
+</div></section>
+
+<section id="post6"><div class="w">
+<h2>Post 6: Stigningstallet i speilet</h2>
+<div class="to"><div>
+<p>Her er \(f(x)=\frac14x^2\) med \(D_f=[0,\rightarrow\rangle\), og den omvendte funksjonen. Tangentene i \((a,b)\) og \((b,a)\) er også speilbilder av hverandre. Flytt punktet, og sammenlikn stigningstallene.</p>
+<div class="q mc" data-id="6a" data-a="1"><p>a) Hva er sammenhengen mellom de to stigningstallene?</p><div class="valg">
+<button data-f="Prøv \(a=4\). Er summen av stigningstallene null?">De har motsatt fortegn</button><button data-f="I speilbildet bytter \(\Delta x\) og \(\Delta y\) plass. Stigningstallet \(\frac{\Delta y}{\Delta x}\) blir til \(\frac{\Delta x}{\Delta y}\).">Produktet er 1</button><button data-f="Det gjelder for vinkelrette linjer.">Produktet er −1</button></div></div>
+<div class="q num" data-id="6b" data-a="0.25" data-ja="\(f(1)=3\) og \(f'(x)=3x^2+1\). Da er \((f^{-1})'(3)=\frac{1}{f'(1)}=\frac14\)." data-nei="Finn først \(a\) slik at \(f(a)=3\). Prøv små hele tall. Regn så ut \(f'(a)\)."><p>b) La \(f(x)=x^3+x+1\). Finn \((f^{-1})'(3)\) uten å finne uttrykket til \(f^{-1}\).</p></div>
+</div><div class="fest"><svg class="graf" id="g6" role="img" aria-label="Grafene til f og den omvendte funksjonen med tangenter"></svg>
+<div class="under"><label for="a6">Flytt punktet</label><input type="range" id="a6" min="1" max="5" step="0.5" value="3"><span id="t6" aria-live="polite"></span></div></div></div>
+<div class="q ord" data-id="6c"><p>c) Bruk sammenhengen til å vise at \((\ln x)'=\frac1x\). Trykk på linjene i riktig rekkefølge.</p>
+<ol class="lagt"><li>La \(f(x)=e^x\). Da er \(f^{-1}(x)=\ln x\).</li></ol>
+<div class="linjer"><button data-n="2">\(\dfrac{1}{f'(a)}=\dfrac{1}{e^a}\), fordi \(f'(x)=e^x\)</button><button data-n="0">La \(b=f(a)=e^a\).</button><button data-n="3">\(\dfrac{1}{e^a}=\dfrac1b\), fordi \(e^a=b\)</button><button data-n="1">\((f^{-1})'(b)=\dfrac{1}{f'(a)}\)</button><button data-n="4">Altså er \((\ln x)'=\dfrac1x\) for \(x\gt 0\).</button></div><p class="svar" aria-live="polite"></p></div>
+<details class="bok"><summary>Skriv i boka</summary><p>Hvis \(b=f(a)\) og \(f'(a)\neq 0\), er</p>\[(f^{-1})'(b)=\frac{1}{f'(a)}\]<p>Kjerneregelen viser hvorfor. Vi deriverer begge sider av \(f^{-1}(f(x))=x\):</p>\[(f^{-1})'(f(x))\cdot f'(x)=1\]</details>
+</div></section>
+
+<style>
+#sjekk{border:0}.sant{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));column-gap:40px}
+.slutt{background:var(--gul);color:#17172b;padding-block:clamp(26px,4vw,44px)}.slutt .b{background:#fff;color:#17172b;border-color:#17172b;margin-top:8px}.slutt .b:hover{background:#17172b;color:#fff}
+</style>
+<section id="sjekk"><div class="w">
+<h2>Sjekk: sant eller usant?</h2>
+<p>Forklar for hverandre før dere svarer. Finn et moteksempel hvis dere mener at påstanden er usann.</p>
+<div class="sant" id="sant"></div>
+</div></section>
+</main>
+<footer class="slutt"><div class="w"><h2>Til slutt, uten skjerm</h2>
+<p style="margin-top:12px">Lag hver deres funksjon som har en omvendt funksjon. Bytt, og finn den omvendte funksjonen til hverandres. Kontroller ved å regne ut \(f^{-1}(f(x))\).</p>
+<button class="b" id="nullstill">Nullstill svarene mine</button></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],R=String.raw;
+const tex=el=>{if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})};
+const fmt=n=>String(Math.round(n*100)/100).replace('.',',').replace('-','−');
+const lik=n=>Math.abs(n*100-Math.round(n*100))<1e-9?'=':'≈';
+
+/* ---------- lagring og framdrift ---------- */
+const KEY='omvendte-funksjoner-1';let gjort=new Set();
+try{gjort=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){}
+const lagre=()=>{try{localStorage.setItem(KEY,JSON.stringify([...gjort]))}catch(e){}};
+const framdrift=()=>{$$('#nav a').forEach(a=>{const s=$(a.getAttribute('href')),ids=$$('[data-id]',s).map(q=>q.dataset.id),n=ids.filter(i=>gjort.has(i)).length;
+  a.style.setProperty('--p',100*n/ids.length+'%');a.title=n+' av '+ids.length+' oppgaver løst';
+  const b=$('.bok',s);function $(q,r){return (r||document).querySelector(q)}
+  if(b&&n===ids.length&&!b.dataset.apnet){b.open=true;b.dataset.apnet=1}})};
+const ferdig=id=>{if(!gjort.has(id)){gjort.add(id);lagre()}framdrift()};
+const si=(q,ok,t)=>{let p=q.querySelector('.svar');if(!p){p=document.createElement('p');p.className='svar';p.setAttribute('aria-live','polite');q.append(p)}
+  p.className='svar'+(ok===true?' ja':ok===false?' nei':'');p.innerHTML=t;tex(p)};
+
+/* ---------- maskinen ---------- */
+{const s=$('#maskin');let bak=false,x=4,y=14,vis=[false,false],kjor=0;
+const tegn=()=>{const inn=bak?(y-6)/2:x,midt=bak?y-6:2*x,ut=bak?y:2*x+6;
+  const op=bak?[vis[0]?': 2':'?',vis[1]?'− 6':'?']:['· 2','+ 6'];
+  const skjul=bak&&!(vis[0]&&vis[1]),mskjul=bak&&!vis[1];
+  const kule=(cx,v,c)=>`<circle cx="${cx}" cy="120" r="46" fill="${c}" stroke="#17172b" stroke-width="4"/><text x="${cx}" y="122" font-size="36" fill="#fff">${v}</text>`;
+  const boks=(bx,t,i)=>`<g class="boks" data-i="${i}"><path d="M${bx-58} 178h116v22h-116z" fill="#17172b"/><rect x="${bx-66}" y="56" width="132" height="128" rx="12" fill="#fff" stroke="#17172b" stroke-width="4"/><path d="M${bx-64} 160h128v12q0 10-10 10h-108q-10 0-10-10z" fill="#e3e3ec"/><circle cx="${bx-46}" cy="76" r="5" fill="#17172b"/><circle cx="${bx+46}" cy="76" r="5" fill="#17172b"/><text x="${bx}" y="120" font-size="46" fill="${bak?'#d4232f':'#1f3fd1'}">${t}</text></g>`;
+  const pil=bak?'M500 22H260m16-12-16 12 16 12':'M260 22h240m-16-12 16 12-16 12';
+  s.innerHTML=`<path d="${pil}" fill="none" stroke="${bak?'#d4232f':'#1f3fd1'}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 200h720" stroke="#17172b" stroke-width="10" stroke-linecap="round"/><path d="M60 120h640" stroke="#17172b" stroke-width="14"/>`
+   +boks(215,op[0],0)+boks(545,op[1],1)+kule(60,skjul?'?':fmt(inn),'#1f3fd1')+kule(380,mskjul?'?':fmt(midt),'#17172b')+kule(700,fmt(ut),'#d4232f')
+   +`<text x="60" y="230" font-size="27" fill="#17172b">inn</text><text x="700" y="230" font-size="27" fill="#17172b">ut</text>`;
+  $('#m-f').setAttribute('aria-pressed',!bak);$('#m-b').setAttribute('aria-pressed',bak);
+  $('#m-txt').textContent=bak?(skjul?'Hva må boksene gjøre? Trykk på dem for å se.':'Ut kom '+fmt(ut)+'. Inn gikk '+fmt(inn)+'.'):'Inn går '+fmt(inn)+'. Ut kommer '+fmt(ut)+'.'};
+s.addEventListener('click',e=>{const b=e.target.closest('.boks');if(b&&bak){vis[+b.dataset.i]=true;if(+b.dataset.i===0&&!vis[1])vis[0]=true;tegn()}});
+$('#m-f').onclick=()=>{bak=false;tegn()};$('#m-b').onclick=()=>{if(!bak){bak=true;y=2*x+6;vis=[false,false]}tegn()};
+const steg=d=>{if(bak)y=Math.max(-40,Math.min(60,y+d));else x=Math.max(-20,Math.min(40,x+d));tegn()};
+$('#m-ned').onclick=()=>steg(-1);$('#m-opp').onclick=()=>steg(1);tegn()}
+
+/* ---------- uttrykksleser ---------- */
+const FN={sqrt:Math.sqrt,ln:Math.log,lg:Math.log10,log2:Math.log2};
+const les=str=>{let t=str.toLowerCase().split('=').pop().replace(/\s+/g,'').replace(/[−–]/g,'-').replace(/[·×]/g,'*').replace(/:/g,'/').replace(/²/g,'^2').replace(/³/g,'^3').replace(/√/g,'sqrt').replace(/log_2|log₂/g,'log2').replace(/(\d),(\d)/g,'$1.$2').replace(/\[/g,'(').replace(/\]/g,')');
+  const tk=t.match(/log2|sqrt|ln|lg|\d+\.?\d*|[xye]|[-+*\/^()]/g)||[];if(!t||tk.join('')!==t)throw'tegn';
+  let i=0,harY=false;
+  const sum=()=>{let a=prod();while(tk[i]==='+'||tk[i]==='-'){const o=tk[i++],l=a,r=prod();a=o==='+'?x=>l(x)+r(x):x=>l(x)-r(x)}return a};
+  const prod=()=>{let a=neg();for(;;){const c=tk[i];if(c==='*'||c==='/'){i++;const l=a,r=neg();a=c==='*'?x=>l(x)*r(x):x=>l(x)/r(x)}else if(c&&!/^[-+*\/^)]$/.test(c)){const l=a,r=pot();a=x=>l(x)*r(x)}else return a}};
+  const neg=()=>{if(tk[i]==='-'){i++;const r=neg();return x=>-r(x)}if(tk[i]==='+')i++;return pot()};
+  const pot=()=>{const b=atom();if(tk[i]==='^'){i++;const p=neg();return x=>Math.pow(b(x),p(x))}return b};
+  const atom=()=>{const c=tk[i++];if(c===undefined)throw'slutt';if(c==='('){const r=sum();if(tk[i++]!==')')throw'parentes';return r}
+    if(FN[c]){if(tk[i]!=='('&&c!=='sqrt')throw'fn';const r=atom();return x=>FN[c](r(x))}
+    if(c==='x')return x=>x;if(c==='y'){harY=true;return x=>x}if(c==='e')return()=>Math.E;if(/^\d/.test(c)){const v=+c;return()=>v}throw'tegn'};
+  const f=sum();if(i<tk.length)throw'parentes';f.harY=harY;return f};
+
+/* ---------- koordinatsystem, lik skala på aksene ---------- */
+let nr=0;
+const plott=(svg,lo,hi,innhold)=>{const id='k'+(++nr);const p={lo,hi};
+  p.tegn=()=>{const W=svg.clientWidth||400,u=W/(hi-lo),X=x=>(x-lo)*u,Y=y=>W-(y-lo)*u;Object.assign(p,{W,u,X,Y});svg.setAttribute('viewBox',`0 0 ${W} ${W}`);
+    let g='';for(let i=Math.ceil(lo);i<=hi;i++)g+=`<path d="M${X(i)} 0V${W}M0 ${Y(i)}H${W}" stroke="var(--grid)"/>`;
+    g+=`<path d="M${X(0)} ${W}V2m-5 9 5-9 5 9M0 ${Y(0)}H${W-2}m-9-5 9 5-9 5" fill="none" stroke="var(--soft)" stroke-width="1.5"/>`;
+    for(let i=Math.ceil(lo)+1;i<hi-.6;i++)if(i&&i%2===0)g+=`<text x="${X(i)}" y="${Y(0)+17}" text-anchor="middle">${fmt(i)}</text><text x="${X(0)-7}" y="${Y(i)+5}" text-anchor="end">${fmt(i)}</text>`;
+    g+=`<text x="${W-14}" y="${Y(0)-9}" text-anchor="middle">x</text><text x="${X(0)+12}" y="15">y</text>`;
+    svg.innerHTML=`<defs><clipPath id="${id}"><rect width="${W}" height="${W}"/></clipPath></defs>${g}<g clip-path="url(#${id})">${innhold(p)}</g>`};
+  p.kurve=(P,a,b,c,w=3,ex='')=>{let d='',pen=false,N=900,m=(hi-lo)*2;for(let i=0;i<=N;i++){const [x,y]=P(a+(b-a)*i/N);if(!isFinite(x)||!isFinite(y)||Math.abs(x)>m||Math.abs(y)>m){pen=false;continue}d+=(pen?'L':'M')+p.X(x).toFixed(1)+' '+p.Y(y).toFixed(1);pen=true}return`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${ex}/>`};
+  p.prikk=(x,y,c,r=6)=>`<circle cx="${p.X(x)}" cy="${p.Y(y)}" r="${r}" fill="${c}" stroke="var(--bg)" stroke-width="2"/>`;
+  p.linje=(m,x0,y0,c,ex='')=>`<path d="M${p.X(lo-1)} ${p.Y(y0+m*(lo-1-x0))}L${p.X(hi+1)} ${p.Y(y0+m*(hi+1-x0))}" stroke="${c}" stroke-width="2" ${ex}/>`;
+  p.navn=(x,y,t,c)=>`<text class="navn" x="${p.X(x)}" y="${p.Y(y)}" style="fill:${c}">${t}</text>`;
+  p.klamme=(P,t,s,c)=>{const h=1e-4,[x,y]=P(t),[x2,y2]=P(t+s*h);let dx=x2-x,dy=-(y2-y);const L=Math.hypot(dx,dy);dx/=L;dy/=L;const cx=p.X(x),cy=p.Y(y),nx=-dy*8,ny=dx*8,k=5;return`<path d="M${cx+nx+dx*k} ${cy+ny+dy*k}L${cx+nx} ${cy+ny}L${cx-nx} ${cy-ny}L${cx-nx+dx*k} ${cy-ny+dy*k}" fill="none" stroke="${c}" stroke-width="3"/>`};
+  p.diag=()=>p.linje(1,0,0,'var(--soft)','stroke-dasharray="7 6"');
+  const ro=new ResizeObserver(()=>p.tegn());ro.observe(svg);p.ro=ro;return p};
+const INV='f<tspan dy="-6" font-size="12">−1</tspan>';
+
+/* ---------- flervalg, tall og rekkefølge ---------- */
+const lagMc=q=>{const bs=$$('.valg button',q),a=+q.dataset.a;
+  const rett=()=>{bs[a].classList.remove('feil');bs[a].classList.add('rett');si(q,true,bs[a].dataset.f);ferdig(q.dataset.id);if(q.dataset.id==='2c')g2.tegn()};
+  bs.forEach((b,i)=>b.onclick=()=>{if(i===a)rett();else if(!gjort.has(q.dataset.id)){b.classList.add('feil');si(q,false,b.dataset.f)}});
+  if(gjort.has(q.dataset.id))q.rett=rett};
+const lagNum=q=>{const id='inn-'+q.dataset.id,f=document.createElement('form');f.className='felt';f.innerHTML=`<input id="${id}" autocomplete="off" aria-label="Svar på oppgave ${q.dataset.id}"><button class="b">Sjekk</button>`;q.append(f);
+  const rett=()=>{si(q,true,q.dataset.ja);ferdig(q.dataset.id)};
+  f.onsubmit=e=>{e.preventDefault();let v=NaN;try{v=les(f.firstChild.value)(NaN)}catch(_){}
+    if(isNaN(v))si(q,null,'Skriv inn et tall.');else if(Math.abs(v-q.dataset.a)<1e-6)rett();else si(q,false,q.dataset.nei)};
+  if(gjort.has(q.dataset.id)){f.firstChild.value=q.dataset.a.replace('.',',');q.rett=rett}};
+const lagOrd=q=>{const bs=$$('.linjer button',q),ut=q.querySelector('.lagt');let n=0;
+  const legg=b=>{const li=document.createElement('li');li.append(...b.childNodes);ut.append(li);b.remove();n++;if(n===bs.length){si(q,true,'Alle linjene er på plass. Forklar for hverandre hva som skjer i hvert steg.');ferdig(q.dataset.id)}else si(q,null,'')};
+  bs.forEach(b=>b.onclick=()=>+b.dataset.n===n?legg(b):si(q,false,'Den linja kommer ikke nå. Hva er det neste du må gjøre med den siste linja?'));
+  if(gjort.has(q.dataset.id))q.rett=()=>bs.slice().sort((a,b)=>a.dataset.n-b.dataset.n).forEach(legg)};
+
+/* ---------- post 2 ---------- */
+const maal=[[-2,0],[-1,1],[1,2],[5,3]],f2=x=>2**x-3;let satt=gjort.has('2a')?maal.slice():[],mark=null,bom=null;
+const brett=$('#brett');
+const g2=plott($('#g2'),-5,7,p=>{const t=brett.value/100,P=x=>{const y=f2(x);return[x+t*(y-x),y+t*(x-y)]},alle=satt.length===4;let s='';
+  if(gjort.has('2c'))s+=p.diag()+p.navn(5.1,4.4,'y = x','var(--soft)');
+  s+=p.kurve(x=>[x,f2(x)],-6,4,'var(--f)')+[0,1,2,3].map(x=>p.prikk(x,f2(x),'var(--f)',5)).join('')+p.navn(1.6,4.4,'f','var(--f)');
+  if(alle&&t>0)s+=p.kurve(P,-7,4,'var(--g)',3);if(alle&&t===1)s+=p.navn(5.6,2.2,INV,'var(--g)');
+  s+=satt.map(q=>p.prikk(q[0],q[1],'var(--g)',7)).join('');
+  if(bom)s+=`<path d="M${p.X(bom[0])-7} ${p.Y(bom[1])-7}l14 14m0-14l-14 14" stroke="var(--soft)" stroke-width="3"/>`;
+  if(mark&&!alle)s+=`<circle cx="${p.X(mark[0])}" cy="${p.Y(mark[1])}" r="11" fill="none" stroke="var(--ink)" stroke-width="2"/>`;return s});
+const q2a=$('#q2a'),q2b=$('#q2b');
+const apne=()=>{brett.disabled=false;$('#brett-t').textContent='Dra mot høyre.'};
+const sett=(x,y)=>{if(satt.length===4)return;bom=null;
+  if(satt.some(q=>q[0]===x&&q[1]===y))si(q2a,null,'Det punktet har du allerede.');
+  else if(maal.some(q=>q[0]===x&&q[1]===y)){satt.push([x,y]);if(satt.length===4){si(q2a,true,'Koordinatene bytter plass.');ferdig('2a');apne()}else si(q2a,null,`(${fmt(x)}, ${fmt(y)}) stemmer. ${satt.length} av 4 er funnet.`)}
+  else{bom=[x,y];si(q2a,false,`Du trykket på (${fmt(x)}, ${fmt(y)}). Tabellen sier at f(3) = 5. Hva er da f⁻¹(5)?`)}g2.tegn()};
+$('#g2').addEventListener('click',e=>{const r=$('#g2').getBoundingClientRect(),k=(g2.hi-g2.lo)/r.width;sett(Math.round(g2.lo+(e.clientX-r.left)*k)+0,Math.round(g2.hi-(e.clientY-r.top)*k)+0)});
+$('#g2').addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];
+  if(d){e.preventDefault();mark=mark?[Math.max(-4,Math.min(6,mark[0]+d[0])),Math.max(-4,Math.min(6,mark[1]+d[1]))]:[0,0];g2.tegn()}else if(e.key==='Enter'&&mark)sett(...mark)});
+const brettet=()=>{si(q2b,true,'Den treffer de fire røde punktene. Det er grafen til \\(f^{-1}\\).');ferdig('2b')};
+brett.oninput=()=>{g2.tegn();if(+brett.value===100)brettet()};
+if(satt.length===4){apne();si(q2a,true,'Koordinatene bytter plass.')}if(gjort.has('2b')){brett.value=100;brettet()}
+
+/* ---------- post 3 ---------- */
+const F3=[{t:'x^3',f:x=>x**3,k:[],ok:1},{t:'x^2-2',f:x=>x*x-2,k:[0]},{t:'x^3-3x',f:x=>x**3-3*x,k:[-1,1]},{t:'e^x',f:Math.exp,k:[],ok:1}];let v3=1,riktige=new Set();
+const rot=(f,kr,k)=>{const e=[-9,...kr,9],ut=[];for(let i=0;i<e.length-1;i++){let a=e[i],b=e[i+1],A=f(a)-k,B=f(b)-k;if(A===0){ut.push(a);continue}if(B===0){ut.push(b);continue}if(A*B>0)continue;for(let j=0;j<60;j++){const m=(a+b)/2,M=f(m)-k;if(A*M<=0)b=m;else{a=m;A=M}}ut.push((a+b)/2)}return ut.filter((x,i)=>ut.findIndex(z=>Math.abs(z-x)<1e-6)===i)};
+const k3=$('#k3');
+const g3=plott($('#g3'),-5,5,p=>{const F=F3[v3],k=+k3.value,r=rot(F.f,F.k,k);
+  $('#t3').textContent=`Linja y = ${fmt(k)} treffer grafen ${r.length===0?'ingen ganger':r.length===1?'én gang':r.length+' ganger'}.`;
+  return p.kurve(x=>[x,F.f(x)],-5,5,'var(--f)')+p.linje(0,0,k,'var(--ink)')+r.map(x=>p.prikk(x,k,'var(--ink)',7)).join('')});
+$('#v3').innerHTML=F3.map((F,i)=>`<button aria-pressed="${i===v3}">\\(${F.t}\\)</button>`).join('');
+const vis3=()=>$$('#v3 button').forEach((b,i)=>{b.setAttribute('aria-pressed',i===v3);b.style.cssText=i===v3?'background:var(--ink);color:var(--bg);border-color:var(--ink)':''});
+$$('#v3 button').forEach((b,i)=>b.onclick=()=>{v3=i;vis3();g3.tegn()});vis3();k3.oninput=()=>g3.tegn();
+$('#v3a').innerHTML=F3.map(F=>`<button>\\(${F.t}\\)</button>`).join('');const q3a=$('#q3a');
+const ok3=i=>{riktige.add(i);$$('#v3a button')[i].classList.add('rett');if(riktige.size===2){si(q3a,true,'Begge er strengt voksende. Ingen horisontal linje treffer grafene mer enn én gang.');ferdig('3a')}else si(q3a,null,'Den stemmer. Finn én til.')};
+$$('#v3a button').forEach((b,i)=>b.onclick=()=>{if(F3[i].ok)ok3(i);else if(riktige.size<2){b.classList.add('feil');si(q3a,false,'Velg denne funksjonen over, og finn en linje som treffer grafen mer enn én gang.')}});
+if(gjort.has('3a')){ok3(0);ok3(3)}
+const a3=$('#a3');plott($('#g3b'),-1,7,p=>{const a=+a3.value,f=x=>(x-2)**2+1,ok=a>=2,P=x=>[x,f(x)],Q=x=>[f(x),x];
+  a3.oninput=()=>p.tegn();$('#t3b').textContent=`a = ${fmt(a)}. `+(ok?'Speilbildet er grafen til en funksjon.':'Den stiplede linja treffer speilbildet to ganger. Speilbildet er ikke grafen til en funksjon.');
+  let s=p.diag()+p.kurve(Q,a,6,'var(--g)',3)+p.klamme(Q,a,1,'var(--g)')+p.kurve(P,a,6,'var(--f)')+p.klamme(P,a,1,'var(--f)');
+  if(!ok){const d=(2-a)*.8,x=1+d*d;s+=`<path d="M${p.X(x)} 0V${p.W}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 5"/>`+p.prikk(x,2+d,'var(--ink)')+p.prikk(x,2-d,'var(--ink)')}return s});
+
+/* ---------- verksted i post 4 og 5 ---------- */
+const V={verk4:[
+ {id:'4b1',t:R`5-2x`,D:R`[0,4]`,f:x=>5-2*x,a:0,b:4,ends:1,g:x=>(5-x)/2,T:[-2.5,-1,0.5,2,4.5],h:R`Løs \(y=5-2x\) for \(x\). Få \(2x\) alene på én side først.`,d:[R`[0,4]`,R`[-3,5]`,R`\mathbb{R}`],r:1,v:R`\frac{5-x}{2}`,k:R`\(f\) er strengt avtakende, med \(f(0)=5\) og \(f(4)=-3\).`},
+ {id:'4b2',t:R`\sqrt{x+3}-1`,D:R`[-3,\rightarrow\rangle`,f:x=>Math.sqrt(x+3)-1,a:-3,b:40,ends:1,g:x=>(x+1)**2-3,T:[-0.9,0,0.7,1.5,3],h:R`Få rottegnet alene før du kvadrerer begge sider.`,d:[R`[-3,\rightarrow\rangle`,R`\mathbb{R}`,R`[-1,\rightarrow\rangle`],r:2,v:R`(x+1)^2-3`,k:R`Uttrykket alene kan regnes ut for alle \(x\), men \(D_{f^{-1}}=V_f\). Derfor får vi bare halve parabelen.`},
+ {id:'4b3',t:R`(x-1)^2-2`,D:R`\langle\leftarrow,1]`,f:x=>(x-1)**2-2,a:1,b:-6,ends:1,g:x=>1-Math.sqrt(x+2),T:[-1.9,-1,0,2,5],h:R`Du får \(x-1=\pm\sqrt{y+2}\). Hvilket fortegn har \(x-1\) når \(x\le 1\)?`,d:[R`[-2,\rightarrow\rangle`,R`\langle\leftarrow,1]`,R`[0,\rightarrow\rangle`],r:0,v:R`1-\sqrt{x+2}`,k:R`\(x\le 1\) gir minus foran rottegnet.`},
+ {id:'4b4',t:R`\frac{x+4}{x-1}`,D:R`\mathbb{R}\setminus\{1\}`,f:x=>(x+4)/(x-1),a:-14,b:14,g:x=>(x+4)/(x-1),T:[-5,-2,0.3,2,6],h:R`Gang med \(x-1\), og samle alle ledd med \(x\) på én side. Sett \(x\) utenfor parentes.`,d:[R`\mathbb{R}\setminus\{-4\}`,R`\mathbb{R}`,R`\mathbb{R}\setminus\{1\}`],r:2,v:R`\frac{x+4}{x-1}`,k:R`Funksjonen er sin egen omvendte. Grafen er symmetrisk om linja \(y=x\).`}],
+verk5:[
+ {id:'5b1',t:R`2^x-3`,D:R`\mathbb{R}`,f:x=>2**x-3,a:-12,b:5,g:x=>Math.log2(x+3),T:[-2.5,-1,0,2,5],h:R`Dette er funksjonen fra post 2. Få \(2^x\) alene. Du kan skrive svaret med log2( ) eller med ln( ).`,d:[R`\langle -3,\rightarrow\rangle`,R`\langle 0,\rightarrow\rangle`,R`\mathbb{R}`],r:0,v:R`\log_2(x+3)`,k:R`Grafen har den vertikale asymptoten \(x=-3\), slik dere fant i post 2.`},
+ {id:'5b2',t:R`e^{2x}+1`,D:R`\mathbb{R}`,f:x=>Math.exp(2*x)+1,a:-12,b:3,g:x=>Math.log(x-1)/2,T:[1.1,1.5,2,4,9],h:R`Få \(e^{2x}\) alene, og ta \(\ln\) på begge sider.`,d:[R`\langle 0,\rightarrow\rangle`,R`\langle 1,\rightarrow\rangle`,R`\mathbb{R}`],r:1,v:R`\frac{\ln(x-1)}{2}`,k:R`\(e^{2x}\gt 0\), og derfor er \(V_f=\langle 1,\rightarrow\rangle\).`},
+ {id:'5b3',t:R`\ln(x-2)+3`,D:R`\langle 2,\rightarrow\rangle`,f:x=>Math.log(x-2)+3,a:2.00001,b:14,g:x=>Math.exp(x-3)+2,T:[-2,0,1,3,4],h:R`Få \(\ln(x-2)\) alene, og bruk at \(e^{\ln u}=u\).`,d:[R`\langle 2,\rightarrow\rangle`,R`\langle 3,\rightarrow\rangle`,R`\mathbb{R}`],r:2,v:R`e^{x-3}+2`,k:R`\(\ln(x-2)\) kan bli et hvilket som helst reelt tall.`}]};
+for(const n in V){const rot=$('#'+n),L=V[n];
+  rot.innerHTML=`<div class="valg">${L.map((o,i)=>`<button data-id="${o.id}">\\(f(x)=${o.t}\\)</button>`).join('')}</div><div class="to"><div class="arb"></div><div class="fest"><svg class="graf" role="img" aria-label="Grafen til f, speilbildet og grafen til svaret ditt"></svg></div></div>`;
+  const knapper=$$('.valg button',rot),arb=rot.querySelector('.arb'),skrevet={};let i=0,min=null;
+  const g=plott(rot.querySelector('svg'),-7,7,p=>{const o=L[i],P=x=>[x,o.f(x)],Q=x=>[o.f(x),x];
+    const m=o.ends&&o.id==='4b1';let s=p.diag()+p.kurve(Q,o.a,o.b,'color-mix(in srgb,var(--g) 28%,var(--bg))',13,'stroke-linecap="butt"')+p.kurve(P,o.a,o.b,'var(--f)');
+    if(o.ends)s+=p.klamme(P,o.a,o.b>o.a?1:-1,'var(--f)');if(m)s+=p.klamme(P,o.b,-1,'var(--f)');
+    if(min)s+=p.kurve(x=>[x,min(x)],-7,7,'var(--g)');return s});
+  const proev=t=>{try{min=les(t);if(min.harY)min=null}catch(e){min=null}g.tegn()};
+  const aapne=j=>{i=j;const o=L[i];min=null;knapper.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+    arb.innerHTML=`<p>\\(f(x)=${o.t}\\), \\(\\;D_f=${o.D}\\)</p><form class="felt"><label for="u-${o.id}">\\(f^{-1}(x)=\\)</label><input class="lang" id="u-${o.id}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="b">Sjekk</button></form><p style="font-size:15px;color:var(--soft);margin-top:8px">Skriv brøk som (x+1)/(x-2), potens som x^2, kvadratrot som sqrt(x) og logaritme som ln(x).</p><div class="u"></div><details><summary>Hint</summary><p>${o.h}</p></details><div class="dm" hidden><p style="margin-top:16px"><b>Hva er \\(D_{f^{-1}}\\)?</b></p><div class="valg">${o.d.map(d=>`<button>\\(${d}\\)</button>`).join('')}</div><div class="m"></div></div>`;
+    tex(arb);const inn=arb.querySelector('input'),u=arb.querySelector('.u'),dm=arb.querySelector('.dm'),m=arb.querySelector('.m'),db=$$('.dm button',arb);
+    const uttr=()=>{si(u,true,`\\(f^{-1}(x)=${o.v}\\)`);dm.hidden=false};
+    const mengde=()=>{db[o.r].classList.add('rett');si(m,true,o.k);knapper[i].classList.add('gjort');ferdig(o.id)};
+    inn.value=skrevet[o.id]||'';inn.oninput=()=>{skrevet[o.id]=inn.value;proev(inn.value)};
+    arb.querySelector('form').onsubmit=e=>{e.preventDefault();let h;try{h=les(inn.value)}catch(x){si(u,null,x==='fn'?'Bruk parentes etter ln, lg og log2, for eksempel ln(x+1).':x==='parentes'?'Sjekk at alle parentesene er lukket.':x==='slutt'?'Uttrykket er ikke ferdig skrevet.':'Jeg kan ikke lese uttrykket. Se skrivemåten under feltet.');return}
+      if(h.harY){si(u,null,'Bytt navn på variabelen fra y til x.');return}
+      if(o.T.every(x=>Math.abs(h(x)-o.g(x))<1e-3*(1+Math.abs(o.g(x)))))uttr();
+      else if(o.T.every(x=>{const r=1/o.f(x);return!isFinite(r)||Math.abs(h(x)-r)<1e-6}))si(u,false,'Du har funnet \\(\\frac{1}{f(x)}\\). Det er noe annet enn den omvendte funksjonen.');
+      else si(u,false,'Sammenlikn den røde grafen med det lyse speilbildet. Hvor skiller de lag?')};
+    db.forEach((b,k)=>b.onclick=()=>{if(k===o.r)mengde();else if(!gjort.has(o.id)){b.classList.add('feil');si(m,false,'Husk at \\(D_{f^{-1}}=V_f\\). Les av \\(V_f\\) på den blå grafen.')}});
+    if(gjort.has(o.id)){uttr();mengde();min=o.g}else if(inn.value)proev(inn.value);g.tegn()};
+  knapper.forEach((b,j)=>{if(gjort.has(b.dataset.id))b.classList.add('gjort');b.onclick=()=>aapne(j)});aapne(0)}
+
+/* ---------- post 6 ---------- */
+const a6=$('#a6');plott($('#g6'),-1,8,p=>{const a=+a6.value,b=a*a/4,m=a/2,P=x=>[x,x*x/4],Q=x=>[x*x/4,x];a6.oninput=()=>p.tegn();
+  $('#t6').innerHTML=`a = ${fmt(a)} og b ${lik(b)} ${fmt(b)}<br><span class="bla">Stigningstall i (a, b): ${fmt(m)}</span><br><span class="rod">Stigningstall i (b, a): ${lik(1/m)==='≈'?'≈ ':''}${fmt(1/m)}</span>`;
+  const tr=(x,y,dx,dy,c)=>`<path d="M${p.X(x)} ${p.Y(y)}h${dx*p.u}v${-dy*p.u}" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="4 3"/>`;
+  const tr2=(x,y,dx,dy,c)=>`<path d="M${p.X(x)} ${p.Y(y)}v${-dy*p.u}h${dx*p.u}" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="4 3"/>`;
+  return p.diag()+p.kurve(P,0,8,'var(--f)',3)+p.kurve(Q,0,8,'var(--g)',3)+p.linje(m,a,b,'var(--f)','opacity=".75"')+p.linje(1/m,b,a,'var(--g)','opacity=".75"')+tr(a,b,1,m,'var(--f)')+tr2(b,a,m,1,'var(--g)')+p.prikk(a,b,'var(--f)',7)+p.prikk(b,a,'var(--g)',7)});
+
+/* ---------- sant eller usant ---------- */
+const S=[[R`Hvis \(f(3)=7\), er \(f^{-1}(7)=3\).`,0,R`Det er definisjonen av den omvendte funksjonen.`],
+[R`\(f^{-1}(x)=\dfrac{1}{f(x)}\)`,1,R`Moteksempel: \(f(x)=2x\) gir \(f^{-1}(x)=\frac{x}{2}\), men \(\frac{1}{f(x)}=\frac{1}{2x}\).`],
+[R`Hvis \(f\) er strengt voksende, er \(f^{-1}\) også strengt voksende.`,0,R`En større \(y\)-verdi må komme fra en større \(x\)-verdi.`],
+[R`Alle funksjoner som har en omvendt funksjon, er kontinuerlige.`,1,R`Moteksempel: La \(f(x)=x\) for \(x\lt 0\) og \(f(x)=x+1\) for \(x\ge 0\). Den er strengt voksende, men ikke kontinuerlig i \(x=0\).`],
+[R`Hvis grafene til \(f\) og \(f^{-1}\) skjærer hverandre, ligger skjæringspunktene alltid på linja \(y=x\).`,1,R`Moteksempel: \(f(x)=\frac{6}{x}\) er sin egen omvendte, så \((2,3)\) ligger på begge grafene.`],
+[R`Hvis \((2,5)\) er bunnpunkt på grafen til \(f\) og \(D_f=\mathbb{R}\), har \(f\) ingen omvendt funksjon når \(f\) er kontinuerlig.`,0,R`En horisontal linje litt over bunnpunktet treffer grafen på begge sider av \(x=2\).`]];
+$('#sant').innerHTML=S.map((s,i)=>`<div class="q mc" data-id="s${i}" data-a="${s[1]}"><p>${s[0]}</p><div class="valg"><button>Sant</button><button>Usant</button></div></div>`).join('');
+S.forEach((s,i)=>$$('#sant .q')[i].querySelectorAll('button').forEach((b,j)=>b.dataset.f=j===s[1]?s[2]:'Prøv med en konkret funksjon, eller tegn en skisse.'));
+
+$$('.mc').forEach(lagMc);$$('.num').forEach(lagNum);$$('.ord').forEach(lagOrd);
+tex(document.body);$$('.q').forEach(q=>q.rett&&q.rett());framdrift();
+const nb=$('#nullstill');nb.onclick=()=>{if(!nb.dataset.s){nb.dataset.s=1;nb.textContent='Trykk én gang til for å slette alt';return}gjort.clear();lagre();location.reload()};
+}
+</script>
+</body>
+</html>
